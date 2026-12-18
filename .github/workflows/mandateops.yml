@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   mandateops:
-    uses: mandateops/audit-action/.github/workflows/audit.yml@53b2ed7d13102428ad0a36e47c6cfd0b9c7d0b6e # v1
+    uses: mandateops/audit-action/.github/workflows/audit.yml@33d139f7e0f9c54bfb0f05fb44fd657b7f2a5fe6 # v1
     with:
       mode: local
       command: go test -race -count=1 ./...
