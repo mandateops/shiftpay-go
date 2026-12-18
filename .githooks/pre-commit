@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+files=$(gofmt -l .)
+if [ -n "$files" ]; then
+  printf '%s\n' "$files" >&2
+  exit 1
+fi
+go vet ./...

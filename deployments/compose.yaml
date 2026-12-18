@@ -1,0 +1,45 @@
+# Local development against Paystack's test mode. Export PAYSTACK_SECRET_KEY=sk_test_... first;
+# live keys are refused by the worker. Dev-only secrets below are throwaway values.
+x-image: &image
+  build: ..
+  read_only: true
+
+x-database: &database
+  DATABASE_URL: postgres://shiftpay:shiftpay@db:5432/shiftpay
+
+services:
+  db:
+    image: postgres:17.6-bookworm@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3
+    environment: { POSTGRES_USER: shiftpay, POSTGRES_PASSWORD: shiftpay, POSTGRES_DB: shiftpay }
+    ports: ["127.0.0.1:55434:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "shiftpay"], interval: 1s, retries: 60 }
+
+  migrate:
+    <<: *image
+    command: ["/app/migrate"]
+    environment:
+      <<: *database
+      SHIFTPAY_BOOTSTRAP_TENANT: dev-tenant
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *image
+    command: ["/app/api"]
+    environment:
+      <<: *database
+      JWT_HS256_SECRET: dev-only-secret-change-me-0123456789
+      TWO_PERSON_THRESHOLD_MINOR: "50000000"
+      SHIFTPAY_MANUAL_DEPOSITS: "true"  # development only
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck: { test: ["CMD", "/app/api", "probe"], interval: 2s, retries: 30 }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *image
+    command: ["/app/worker"]
+    deploy: { replicas: 2 }
+    environment:
+      <<: *database
+      PAYSTACK_BASE_URL: https://api.paystack.co
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:?set a Paystack test-mode key}
+    depends_on: { migrate: { condition: service_completed_successfully } }

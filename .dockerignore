@@ -1,0 +1,4 @@
+.git
+audit/node_modules
+audit/runs
+tests

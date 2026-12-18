@@ -1,0 +1,551 @@
+openapi: 3.1.0
+info:
+  title: ShiftPay API
+  version: 1.0.0
+  description: >-
+    Workforce payouts in ZAR through Paystack. Amounts are strings of integer cents. Every command
+    that changes state needs an Idempotency-Key: the same key with the same body returns the first
+    response; the same key with a different body returns 409. Errors are application/problem+json.
+  license: { name: Proprietary, identifier: LicenseRef-Proprietary }
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - bearer: []
+tags:
+  - { name: health, description: Liveness and readiness. }
+  - { name: funding, description: Funds placed with ShiftPay. }
+  - { name: recipients, description: Workers' versioned bank destinations. }
+  - { name: pay-runs, description: "Create, approve, dispatch and reconcile pay runs." }
+  - { name: payouts, description: Read-only payout history and capacity for auditors. }
+  - { name: webhooks, description: Paystack notifications (served by the worker). }
+
+paths:
+  /health/live:
+    get:
+      tags: [health]
+      operationId: live
+      summary: Process liveness.
+      security: []
+      responses:
+        "200": { description: Process is running. }
+        "503": { $ref: "#/components/responses/Problem" }
+  /health/ready:
+    get:
+      tags: [health]
+      operationId: ready
+      summary: Readiness, including schema version.
+      security: []
+      responses:
+        "200":
+          description: Database reachable and schema version matches this build.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { status: { const: ready }, schemaVersion: { type: integer } }
+        "503": { $ref: "#/components/responses/Problem" }
+
+  /v1/funding/deposits:
+    post:
+      tags: [funding]
+      operationId: createDeposit
+      summary: Record funds placed with ShiftPay (finance_admin).
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DepositRequest" }
+            example: { currency: ZAR, amountMinor: "50000000", reference: bank-stmt-2026-11-07-001 }
+      responses:
+        "201":
+          description: Deposit recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DepositResponse" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+
+  /v1/recipients:
+    post:
+      tags: [recipients]
+      operationId: createRecipient
+      summary: Register a new version of a worker's bank destination (finance_maker).
+      description: >-
+        bankAccountToken is a Paystack recipient code produced by the tenant's tokenisation step.
+        ShiftPay never receives raw account numbers. Any earlier version is superseded.
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecipientRequest" }
+            example: { externalWorkerId: worker-102, displayName: Thandi M, country: ZA, currency: ZAR, bankAccountToken: RCP_1a2b3c4d, bankCode: "250655" }
+      responses:
+        "201":
+          description: Recipient version created, pending verification.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecipientCreated" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/recipients/{id}:
+    get:
+      tags: [recipients]
+      operationId: getRecipient
+      summary: Read a recipient with its destination masked.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Recipient with masked destination.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecipientView" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/recipients/{id}/verify:
+    post:
+      tags: [recipients]
+      operationId: verifyRecipient
+      summary: Confirm bank details; the verifier must not be their creator (finance_approver).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "200":
+          description: Verified.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecipientCreated" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
+  /v1/pay-runs:
+    post:
+      tags: [pay-runs]
+      operationId: createPayRun
+      summary: Create a draft pay run of 1 to 1000 items (finance_maker).
+      description: externalBatchId is unique per tenant; the same batch with the same body returns the same run.
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayRunRequest" }
+            example:
+              externalBatchId: shift-week-2026-W45
+              currency: ZAR
+              items:
+                - { externalWorkerId: worker-102, recipientId: rcp_0f1e, amountMinor: "187500", earningReference: shift-991 }
+      responses:
+        "201":
+          description: Created, or the existing identical run.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PayRunSummary" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}:
+    get:
+      tags: [pay-runs]
+      operationId: getPayRun
+      summary: Read a pay run with payout totals by state.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Run with payout counts and totals by state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PayRunView" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/items:
+    get:
+      tags: [pay-runs]
+      operationId: listItems
+      summary: List a pay run's items, 100 per page.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: cursor, in: query, schema: { type: string }, description: nextCursor from the previous page }
+      responses:
+        "200":
+          description: Up to 100 items with their payout state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemPage" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/validate:
+    post:
+      tags: [pay-runs]
+      operationId: validatePayRun
+      summary: Freeze recipient versions and compute the manifest hash (finance_maker).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "200": { $ref: "#/components/responses/PayRunSummary" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/submit:
+    post:
+      tags: [pay-runs]
+      operationId: submitPayRun
+      summary: Send for approval (finance_maker).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "200": { $ref: "#/components/responses/PayRunSummary" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/approve:
+    post:
+      tags: [pay-runs]
+      operationId: approvePayRun
+      summary: Approve the exact manifest; approver must differ from creator and submitter (finance_approver).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproveRequest" }
+      responses:
+        "202":
+          description: Approval recorded; state says whether the run is approved yet.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApprovalResponse" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/dispatch:
+    post:
+      tags: [pay-runs]
+      operationId: dispatchPayRun
+      summary: Reserve funds and queue one payout per item (finance_admin, service_worker).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "202":
+          description: Queued, or already dispatched.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DispatchResponse" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/pay-runs/{id}/reconcile:
+    post:
+      tags: [pay-runs]
+      operationId: reconcilePayRun
+      summary: Make every unresolved payout in the run due for a Paystack read now (finance_admin).
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "202":
+          description: Scheduled.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReconciliationView" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/reconciliation/runs/{id}:
+    get:
+      tags: [pay-runs]
+      operationId: getReconciliation
+      summary: Read a reconciliation request and current payout states.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Current payout states for the reconciled run.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReconciliationView" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+
+  /v1/payouts/{id}/history:
+    get:
+      tags: [payouts]
+      operationId: payoutHistory
+      summary: The payout's frozen instruction and every event in commit order (audit_viewer, finance_viewer).
+      parameters: [{ $ref: "#/components/parameters/PayoutRef" }]
+      responses:
+        "200":
+          description: One consistent snapshot; complete is false when more than 200 events exist.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PayoutHistory" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/payouts/{id}/capacity:
+    get:
+      tags: [payouts]
+      operationId: payoutCapacity
+      summary: One payout's amount split into available, committed and consumed, read atomically.
+      parameters: [{ $ref: "#/components/parameters/PayoutRef" }]
+      responses:
+        "200":
+          description: Stocks for exactly one payout.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Capacity" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+
+  /v1/webhooks/paystack:
+    post:
+      tags: [webhooks]
+      operationId: paystackWebhook
+      summary: Paystack transfer notifications. Served by the worker on port 8081, not the API.
+      security: []
+      parameters:
+        - { name: x-paystack-signature, in: header, required: true, schema: { type: string }, description: "HMAC-SHA512 of the raw body under the secret key, in hex" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event, data]
+              properties:
+                event: { enum: [transfer.success, transfer.failed, transfer.reversed] }
+                data:
+                  type: object
+                  required: [reference]
+                  properties: { reference: { type: string }, transfer_code: { type: string }, status: { type: string } }
+      responses:
+        "200": { description: Stored for processing. }
+        "400": { description: Malformed. }
+        "401": { description: Bad signature. }
+        "413": { description: Body over 64 KiB. }
+        "503": { description: Could not store; Paystack will retry. }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: HS256 JWT (iss shiftpay, aud shiftpay-api, sub, tenant, roles, exp) or a configured service token.
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    PayoutRef: { name: id, in: path, required: true, schema: { type: string }, description: Payout ID or its Paystack reference. }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128, pattern: "^[\\x21-\\x7e]+$" }
+  responses:
+    Problem:
+      description: Error.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    PayRunSummary:
+      description: Run state and manifest hash.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PayRunSummary" }
+  schemas:
+    Minor: { type: string, pattern: "^[1-9][0-9]{0,9}$", description: "Positive integer cents, at most 1000000000." }
+    MinorOrZero: { type: string, pattern: "^(0|-?[1-9][0-9]*)$" }
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        issues: { type: array, items: { $ref: "#/components/schemas/ValidationIssue" } }
+    ValidationIssue:
+      type: object
+      properties: { earningReference: { type: string }, issue: { type: string } }
+    DepositRequest:
+      type: object
+      additionalProperties: false
+      required: [currency, amountMinor, reference]
+      properties:
+        currency: { const: ZAR }
+        amountMinor: { $ref: "#/components/schemas/Minor" }
+        reference: { type: string, minLength: 1, maxLength: 128 }
+    DepositResponse:
+      type: object
+      properties: { reference: { type: string }, amountMinor: { $ref: "#/components/schemas/Minor" } }
+    RecipientRequest:
+      type: object
+      additionalProperties: false
+      required: [externalWorkerId, displayName, country, currency, bankAccountToken, bankCode]
+      properties:
+        externalWorkerId: { type: string, pattern: "^[A-Za-z0-9._:-]{1,64}$" }
+        displayName: { type: string, minLength: 1, maxLength: 200 }
+        country: { const: ZA }
+        currency: { const: ZAR }
+        bankAccountToken: { type: string, pattern: "^RCP_[0-9a-z]{6,64}$" }
+        bankCode: { type: string, pattern: "^[0-9]{3,10}$" }
+    RecipientCreated:
+      type: object
+      properties:
+        recipientId: { type: string }
+        version: { type: integer }
+        status: { enum: [pending_validation, verified] }
+    RecipientView:
+      type: object
+      properties:
+        recipientId: { type: string }
+        externalWorkerId: { type: string }
+        displayName: { type: string }
+        version: { type: integer }
+        status: { enum: [pending_validation, verified, superseded] }
+        maskedAccount: { type: string }
+        providerRecipientCode: { type: string }
+    PayRunItemRequest:
+      type: object
+      additionalProperties: false
+      required: [externalWorkerId, recipientId, amountMinor, earningReference]
+      properties:
+        externalWorkerId: { type: string, pattern: "^[A-Za-z0-9._:-]{1,64}$" }
+        recipientId: { type: string }
+        amountMinor: { $ref: "#/components/schemas/Minor" }
+        earningReference: { type: string, pattern: "^[A-Za-z0-9._:-]{1,64}$" }
+    PayRunRequest:
+      type: object
+      additionalProperties: false
+      required: [externalBatchId, currency, items]
+      properties:
+        externalBatchId: { type: string, pattern: "^[A-Za-z0-9._:-]{1,64}$" }
+        currency: { const: ZAR }
+        items: { type: array, minItems: 1, maxItems: 1000, items: { $ref: "#/components/schemas/PayRunItemRequest" } }
+    PayRunSummary:
+      type: object
+      properties:
+        payRunId: { type: string }
+        state: { $ref: "#/components/schemas/RunState" }
+        count: { type: integer }
+        totalMinor: { type: string }
+        manifestHash: { type: string }
+    RunState: { enum: [draft, validated, pending_approval, approved, dispatched] }
+    PayoutState: { enum: [queued, submitting, provider_pending, outcome_unknown, succeeded, failed, reversed, review_required] }
+    StateTotal:
+      type: object
+      properties: { count: { type: integer }, totalMinor: { type: string } }
+    PayRunView:
+      type: object
+      properties:
+        payRunId: { type: string }
+        externalBatchId: { type: string }
+        state: { $ref: "#/components/schemas/RunState" }
+        processing: { enum: [not_dispatched, processing, partially_processed, completed] }
+        currency: { const: ZAR }
+        count: { type: integer }
+        totalMinor: { type: string }
+        manifestHash: { type: [string, "null"] }
+        version: { type: integer }
+        payouts: { type: object, additionalProperties: { $ref: "#/components/schemas/StateTotal" } }
+    ItemPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              itemId: { type: string }
+              earningReference: { type: string }
+              externalWorkerId: { type: string }
+              recipientId: { type: string }
+              recipientVersion: { type: [integer, "null"] }
+              amountMinor: { type: string }
+              payoutId: { type: [string, "null"] }
+              payoutState: { oneOf: [{ $ref: "#/components/schemas/PayoutState" }, { type: "null" }] }
+              providerReference: { type: [string, "null"] }
+        nextCursor: { type: [string, "null"] }
+    ApproveRequest:
+      type: object
+      additionalProperties: false
+      required: [manifestHash, approvalReason]
+      properties:
+        manifestHash: { type: string }
+        approvalReason: { type: string, minLength: 1, maxLength: 500 }
+    ApprovalResponse:
+      type: object
+      properties:
+        payRunId: { type: string }
+        state: { $ref: "#/components/schemas/RunState" }
+        approvals: { type: integer }
+        approvalsRequired: { type: integer }
+    DispatchResponse:
+      type: object
+      properties: { payRunId: { type: string }, state: { $ref: "#/components/schemas/RunState" }, queued: { type: integer } }
+    ReconciliationView:
+      type: object
+      properties:
+        reconciliationRunId: { type: string }
+        payRunId: { type: string }
+        requestedAt: { type: string, format: date-time }
+        scheduled: { type: integer }
+        payouts: { type: object, additionalProperties: { $ref: "#/components/schemas/StateTotal" } }
+        unresolved: { type: integer }
+    PayoutEvent:
+      type: object
+      properties:
+        seq: { type: integer }
+        kind: { enum: [reserved, submitted, outcome, consumed, released, recovered, late_outcome, reversed] }
+        attempt: { type: [integer, "null"] }
+        key: { type: [string, "null"] }
+        sentTerms:
+          oneOf:
+            - type: "null"
+            - type: object
+              properties: { reference: { type: string }, recipientCode: { type: string }, amountMinor: { type: string }, currency: { type: string } }
+        result: { enum: [confirmed, rejected, unknown, null] }
+        endedBy: { enum: [response, timeout, connection_lost, error_status, invalid_response, null] }
+        effectId: { type: [string, "null"] }
+        amountMinor: { type: [string, "null"] }
+    PayoutHistory:
+      type: object
+      properties:
+        payoutId: { type: string }
+        tenantId: { type: string }
+        payRunId: { type: string }
+        externalBatchId: { type: string }
+        dispatchedBy: { type: string }
+        earningReference: { type: string }
+        recipientCode: { type: string }
+        fundingAccount: { type: string }
+        currency: { const: ZAR }
+        amountMinor: { type: string }
+        providerReference: { type: string }
+        state: { $ref: "#/components/schemas/PayoutState" }
+        attempts: { type: integer }
+        transferCode: { type: [string, "null"] }
+        complete: { type: boolean }
+        events: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/PayoutEvent" } }
+    Capacity:
+      type: object
+      properties:
+        payoutId: { type: string }
+        payoutsInScope: { const: 1 }
+        limitMinor: { type: string }
+        availableMinor: { $ref: "#/components/schemas/MinorOrZero" }
+        committedMinor: { $ref: "#/components/schemas/MinorOrZero" }
+        consumedMinor: { $ref: "#/components/schemas/MinorOrZero" }

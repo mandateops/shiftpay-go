@@ -1,0 +1,20 @@
+name: MandateOps audit
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mandateops:
+    uses: mandateops/audit-action/.github/workflows/audit.yml@53b2ed7d13102428ad0a36e47c6cfd0b9c7d0b6e # v1
+    with:
+      mode: local
+      command: go test -race -count=1 ./...
+      compose-file: deployments/compose.yaml
+      scenarios: lost-response
+      fail-on: FAIL
+    secrets:
+      api-key: ${{ secrets.MANDATEOPS_API_KEY }}
