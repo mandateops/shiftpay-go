@@ -18,11 +18,11 @@
 
     "@mandateops/cli": ["@mandateops/cli@0.7.33", "https://registry.npmjs.org/@mandateops/cli/-/cli-0.7.33.tgz", { "optionalDependencies": { "@mandateops/cli-darwin-arm64": "0.7.33", "@mandateops/cli-linux-arm64": "0.7.33", "@mandateops/cli-linux-x64": "0.7.33" }, "bin": { "mandateops": "bin/mandateops.cjs" } }, "sha512-p0/HGWmjmHTbdyWush9p79UQfXBjDySVLjSClbM6sHKWqLuA4LGqGd6wxutOAtm+IjzWbF8TVQUMYNDQJMXADA=="],
 
-    "@mandateops/cli-darwin-arm64": ["@mandateops/cli-darwin-arm64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-darwin-arm64/-/cli-darwin-arm64-0.7.33.tgz", { "os": "darwin", "cpu": "arm64" }, "sha512-Dsk1OzkWsp1t8SZB3q88mZP3haxlfwa3rG72NBzreNTpYNPjrpEMOIrRk2VbfDkf9mp7VbasRuIJmyLjhoKqKA=="],
+    "@mandateops/cli-darwin-arm64": ["@mandateops/cli-darwin-arm64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-darwin-arm64/-/cli-darwin-arm64-0.7.33.tgz", { "os": "darwin", "cpu": "arm64" }, "sha512-rmb9Yf7m2xKJNOFVy07QmbzOucEbM7bEIpavu8vBTFpg58CKAWI6h4ujDJrljdSHc4O7fSMqYHw7JxL4u0XOKQ=="],
 
-    "@mandateops/cli-linux-arm64": ["@mandateops/cli-linux-arm64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-linux-arm64/-/cli-linux-arm64-0.7.33.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-SGjFXpkUa4Xn7vbmTLnuzmsW7ryaYn6BRdvhg02EvzQaDiGaW2qknwa69mGXvU0iEldeJQWH5JtUDl7UJA2vbQ=="],
+    "@mandateops/cli-linux-arm64": ["@mandateops/cli-linux-arm64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-linux-arm64/-/cli-linux-arm64-0.7.33.tgz", { "os": "linux", "cpu": "arm64" }, "sha512-IBQSqHtsM8Jzszs51lwvKpMGoRhxgF/3nKNvjRXPwpvOO/p5yZkGJ3c3B3ham7pd3suLNe+sIlL2zqfbJ8gorg=="],
 
-    "@mandateops/cli-linux-x64": ["@mandateops/cli-linux-x64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-linux-x64/-/cli-linux-x64-0.7.33.tgz", { "os": "linux", "cpu": "x64" }, "sha512-8R70uSexXAQFmDceQQBtp/1WeWLGYChYuot5/KHw/mMemf7RXmRgB/69Nk8uDOqXt9c8bi+nDK4uWCSqpt342A=="],
+    "@mandateops/cli-linux-x64": ["@mandateops/cli-linux-x64@0.7.33", "https://registry.npmjs.org/@mandateops/cli-linux-x64/-/cli-linux-x64-0.7.33.tgz", { "os": "linux", "cpu": "x64" }, "sha512-NLgwUbiRxmoTfUgWsrbA9QlDDUg8zIBjr74wB698715ycIO8ahTbSHtBMvs1daLiQYvMbHQ/arQTYcEU0hl1+w=="],
 
     "@types/bun": ["@types/bun@1.4.4", "https://registry.npmjs.org/@types/bun/-/bun-1.4.4.tgz", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
 
