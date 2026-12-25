@@ -1,0 +1,37 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "shiftpay-audit",
+      "devDependencies": {
+        "@mandateops/audit": "0.7.33",
+        "@mandateops/cli": "0.7.33",
+        "@types/bun": "1.4.4",
+        "@types/node": "26.6.6",
+        "typescript": "5.9.3",
+      },
+    },
+  },
+  "packages": {
+    "@mandateops/audit": ["@mandateops/audit@0.7.33", "", { "peerDependencies": { "@types/bun": ">=1.4.4" }, "optionalPeers": ["@types/bun"] }, "sha512-AgZ6fxJNKnI16xvgcxXv7Zmh5GqPwyZmOB4Pp2k03pMrVi9uWkhnu6ulfVAdDt17mPu/NsWvZsJM7IlCvWtOfw=="],
+
+    "@mandateops/cli": ["@mandateops/cli@0.7.33", "", { "optionalDependencies": { "@mandateops/cli-darwin-arm64": "0.7.33", "@mandateops/cli-linux-arm64": "0.7.33", "@mandateops/cli-linux-x64": "0.7.33" }, "bin": { "mandateops": "bin/mandateops.cjs" } }, "sha512-mBGG4MBnfN8SSmnIT0wz6kPM3xHJ6vwM9hqp9j9/C2VxgIP56Rk8AHdr7k54zRvHwaWFaOgBRO6zbm06BEphSw=="],
+
+    "@mandateops/cli-darwin-arm64": ["@mandateops/cli-darwin-arm64@0.7.33", "", { "os": "darwin", "cpu": "arm64" }, "sha512-dBbcNTOSg6yxPKHvU1DTdv6/Lq29SOiqjj7g3eX2XHXhTjsbrSTYpuR1P5KWSNmABC0unijXZfQDi73m5PaKew=="],
+
+    "@mandateops/cli-linux-arm64": ["@mandateops/cli-linux-arm64@0.7.33", "", { "os": "linux", "cpu": "arm64" }, "sha512-EdyCKT05aj4xK68ZDykedcfNMiZiKVsnPE0W28Y72OWFydhUwYT0gEjy8pLdcDnOOkasPE8arvxsR1X6nLNbLQ=="],
+
+    "@mandateops/cli-linux-x64": ["@mandateops/cli-linux-x64@0.7.33", "", { "os": "linux", "cpu": "x64" }, "sha512-2UWG4S/rW3ALkJz+qWpNi5QapeiRdqYPJp+Y0/RWzwIjWATZN/dFCwEekIVNVfbCPusLqQ5HpqlvppE1ck9VKQ=="],
+
+    "@types/bun": ["@types/bun@1.4.4", "", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
+
+    "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
+
+    "bun-types": ["bun-types@1.4.4", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ=="],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+
+    "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+  }
+}

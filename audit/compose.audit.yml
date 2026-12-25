@@ -1,0 +1,51 @@
+# ShiftPay as a MandateOps audit system under test. The audit host supplies every ${VAR} below:
+# fresh service tokens per session, the stand-in provider's URL and its synthetic key. No ports are
+# published and no networks are declared, as the runner requires.
+x-image: &image
+  build:
+    # The repository root: the audit config sets it as the Compose project directory.
+    context: .
+    # Empty for the healthy build; a seeded-defect build tag for a negative control.
+    args: { SHIFTPAY_DEFECT: "${SHIFTPAY_DEFECT:-}" }
+
+x-database: &database
+  DATABASE_URL: postgres://shiftpay:synthetic-test-only@db:5432/shiftpay
+
+services:
+  db:
+    image: postgres:17.6-bookworm@sha256:f3bd19c606e442c3d7bdfa8002e03fe260a1023351e0ea4598032022b68dd6e3
+    environment: { POSTGRES_USER: shiftpay, POSTGRES_PASSWORD: synthetic-test-only, POSTGRES_DB: shiftpay }
+    healthcheck: { test: ["CMD", "pg_isready", "--host", "127.0.0.1", "-U", "shiftpay"], interval: 1s, timeout: 3s, retries: 60 }
+
+  migrate:
+    <<: *image
+    command: ["/app/migrate"]
+    environment:
+      <<: *database
+      SHIFTPAY_BOOTSTRAP_TENANT: audit-tenant
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *image
+    command: ["/app/api"]
+    environment:
+      <<: *database
+      SHIFTPAY_SERVICE_TENANT: audit-tenant
+      # Synthetic funds for the audit tenant.
+      SHIFTPAY_MANUAL_DEPOSITS: "true"
+      # Tokens, the Paystack key and its base URL come from the lab at start.
+    healthcheck: { test: ["CMD", "/app/api", "probe"], interval: 1s, timeout: 3s, retries: 60 }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *image
+    command: ["/app/worker"]
+    environment:
+      <<: *database
+      # Declared to the audit host in shiftpay.audit.test.ts: retryDelayMs, leaseMs, quiescenceMs.
+      RETRY_DELAY: 500ms
+      CHECK_DELAY: 2s
+      LEASE: 3s
+      PAYSTACK_TIMEOUT: 2s
+      POLL: 100ms
+    depends_on: { migrate: { condition: service_completed_successfully } }

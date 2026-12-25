@@ -1,0 +1,18 @@
+{
+  "name": "shiftpay-audit",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:audit": "bun test ./shiftpay.audit.test.ts --timeout 900000 -t '^A'",
+    "test:defects": "bun test ./shiftpay.audit.test.ts --timeout 900000 -t '^D'"
+  },
+  "devDependencies": {
+    "@mandateops/audit": "0.7.33",
+    "@mandateops/cli": "0.7.33",
+    "@types/bun": "1.4.4",
+    "@types/node": "26.6.6",
+    "typescript": "5.9.3"
+  }
+}

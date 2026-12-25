@@ -9,12 +9,12 @@ permissions:
 
 jobs:
   mandateops:
-    uses: mandateops/audit-action/.github/workflows/audit.yml@33d139f7e0f9c54bfb0f05fb44fd657b7f2a5fe6 # v1
+    uses: mandateops/audit-action/.github/workflows/audit.yml@60f76329eb6aec2e1db82bc5bfd4c9649ee84a46 # v1
     with:
+      action-ref: 60f76329eb6aec2e1db82bc5bfd4c9649ee84a46
       mode: local
-      command: go test -race -count=1 ./...
-      compose-file: deployments/compose.yaml
-      scenarios: lost-response
+      working-directory: audit
+      command: 'command -v bun >/dev/null || { curl -fsSL https://bun.sh/install | bash && export PATH="$HOME/.bun/bin:$PATH"; }; bun install --frozen-lockfile && bun run test:audit'
       fail-on: FAIL
     secrets:
       api-key: ${{ secrets.MANDATEOPS_API_KEY }}
