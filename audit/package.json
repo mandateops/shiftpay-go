@@ -9,8 +9,8 @@
     "test:defects": "bun test ./shiftpay.audit.test.ts --timeout 900000 -t '^D'"
   },
   "devDependencies": {
-    "@mandateops/audit": "0.7.33",
-    "@mandateops/cli": "0.7.33",
+    "@mandateops/audit": "0.7.35",
+    "@mandateops/cli": "0.7.35",
     "@types/bun": "1.4.4",
     "@types/node": "26.6.6",
     "typescript": "5.9.3"

@@ -5,8 +5,8 @@
     "": {
       "name": "shiftpay-audit",
       "devDependencies": {
-        "@mandateops/audit": "0.7.33",
-        "@mandateops/cli": "0.7.33",
+        "@mandateops/audit": "0.7.35",
+        "@mandateops/cli": "0.7.35",
         "@types/bun": "1.4.4",
         "@types/node": "26.6.6",
         "typescript": "5.9.3",
@@ -14,15 +14,15 @@
     },
   },
   "packages": {
-    "@mandateops/audit": ["@mandateops/audit@0.7.33", "", { "peerDependencies": { "@types/bun": ">=1.4.4" }, "optionalPeers": ["@types/bun"] }, "sha512-AgZ6fxJNKnI16xvgcxXv7Zmh5GqPwyZmOB4Pp2k03pMrVi9uWkhnu6ulfVAdDt17mPu/NsWvZsJM7IlCvWtOfw=="],
+    "@mandateops/audit": ["@mandateops/audit@0.7.35", "", { "peerDependencies": { "@types/bun": ">=1.4.4" }, "optionalPeers": ["@types/bun"] }, "sha512-6JJAWWAbJhWj0w824jsiWhDCTjbkRAdGeFuAZocjTLGIhoivTdv/b82VBMQNimvIRZa1ppe6BpDdZdEZ7rUjKQ=="],
 
-    "@mandateops/cli": ["@mandateops/cli@0.7.33", "", { "optionalDependencies": { "@mandateops/cli-darwin-arm64": "0.7.33", "@mandateops/cli-linux-arm64": "0.7.33", "@mandateops/cli-linux-x64": "0.7.33" }, "bin": { "mandateops": "bin/mandateops.cjs" } }, "sha512-mBGG4MBnfN8SSmnIT0wz6kPM3xHJ6vwM9hqp9j9/C2VxgIP56Rk8AHdr7k54zRvHwaWFaOgBRO6zbm06BEphSw=="],
+    "@mandateops/cli": ["@mandateops/cli@0.7.35", "", { "optionalDependencies": { "@mandateops/cli-darwin-arm64": "0.7.35", "@mandateops/cli-linux-arm64": "0.7.35", "@mandateops/cli-linux-x64": "0.7.35" }, "bin": { "mandateops": "bin/mandateops.cjs" } }, "sha512-Hw3hTX+vQQfp4y5lI2UoHNzk2upHqejUw0xGpyriHmKBOG9rutHaXuux8Jgx/0T2e1dQNHJ1stN7kK48xTI/xQ=="],
 
-    "@mandateops/cli-darwin-arm64": ["@mandateops/cli-darwin-arm64@0.7.33", "", { "os": "darwin", "cpu": "arm64" }, "sha512-dBbcNTOSg6yxPKHvU1DTdv6/Lq29SOiqjj7g3eX2XHXhTjsbrSTYpuR1P5KWSNmABC0unijXZfQDi73m5PaKew=="],
+    "@mandateops/cli-darwin-arm64": ["@mandateops/cli-darwin-arm64@0.7.35", "", { "os": "darwin", "cpu": "arm64" }, "sha512-nWBij4aSxqESnYtgumczJDfAy5PS7rFvDPvhV6zVoTEKyApBfHuBwwxHDfCwsJPUxf/CxrBc4u7FSil4OEWYXA=="],
 
-    "@mandateops/cli-linux-arm64": ["@mandateops/cli-linux-arm64@0.7.33", "", { "os": "linux", "cpu": "arm64" }, "sha512-EdyCKT05aj4xK68ZDykedcfNMiZiKVsnPE0W28Y72OWFydhUwYT0gEjy8pLdcDnOOkasPE8arvxsR1X6nLNbLQ=="],
+    "@mandateops/cli-linux-arm64": ["@mandateops/cli-linux-arm64@0.7.35", "", { "os": "linux", "cpu": "arm64" }, "sha512-qppsVlUSvd7ae8gCmI30md6C6O6sLyolhFbY3+A0DaFPX/SQ4/vJFbiqUI4048PHuH+oMs1vQ5G9iCCbsrwQ9A=="],
 
-    "@mandateops/cli-linux-x64": ["@mandateops/cli-linux-x64@0.7.33", "", { "os": "linux", "cpu": "x64" }, "sha512-2UWG4S/rW3ALkJz+qWpNi5QapeiRdqYPJp+Y0/RWzwIjWATZN/dFCwEekIVNVfbCPusLqQ5HpqlvppE1ck9VKQ=="],
+    "@mandateops/cli-linux-x64": ["@mandateops/cli-linux-x64@0.7.35", "", { "os": "linux", "cpu": "x64" }, "sha512-6wLGQnGIDi9jbdjcAUQAnrPGw4HtZTqktapoJKQeJD7ewpCJ1ZjN2od7B4XIoUm78nAR/5m6UGR+8Ir/6IYGpw=="],
 
     "@types/bun": ["@types/bun@1.4.4", "", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
 
