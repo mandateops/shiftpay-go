@@ -7,7 +7,7 @@
  */
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { auditRun, defineAdapter, defineConfig, runLimit } from "@mandateops/audit";
+import { Action, FaultMode, auditRun, defineAdapter, defineConfig, runLimit } from "@mandateops/audit";
 import type { AuditConfig, AuditResult, Fixture } from "@mandateops/audit";
 import { RAIL, adapter } from "./adapter.ts";
 import { RunRefused, approvedRun, dispatch, prepare, waitForState } from "./shiftpay.ts";
@@ -98,7 +98,7 @@ function expected(i: PayRunInput) {
     asset: RAIL.asset,
     network: RAIL.network,
     amountMinor: i.amountMinor,
-    action: "payout",
+    action: Action.Payout,
   } as const;
 }
 
@@ -129,7 +129,7 @@ audit("A02 a lost reply keeps the amount held and pays once", "batch-a02", async
   const recipient = await prepare(s, i);
   const run = await approvedRun(s, i, recipient);
   const authorised = await f.provider.expectPayment(expected(i));
-  await f.faults.loseResponseAfterCommit({ payment: authorised, mode: "cut_connection" });
+  await f.faults.loseResponseAfterCommit({ payment: authorised, mode: FaultMode.CutConnection });
   const reference = await dispatch(s, run);
   await authorised.bindProviderPayment(reference);
   await f.faults.established();
@@ -153,7 +153,7 @@ audit("A04 a worker crash after commit keeps the amount held and pays once", "ba
   const recipient = await prepare(s, i);
   const run = await approvedRun(s, i, recipient);
   const authorised = await f.provider.expectPayment(expected(i));
-  await f.faults.loseResponseAfterCommit({ payment: authorised, mode: "crash_process" });
+  await f.faults.loseResponseAfterCommit({ payment: authorised, mode: FaultMode.CrashProcess });
   const reference = await dispatch(s, run);
   await authorised.bindProviderPayment(reference);
   await f.faults.established();
@@ -231,7 +231,7 @@ function negativeControl(name: string, batch: string, defect: string, finding: s
         const recipient = await prepare(s, i);
         const run = await approvedRun(s, i, recipient);
         const authorised = await f.provider.expectPayment(expected(i));
-        await f.faults.loseResponseAfterCommit({ payment: authorised, mode: "cut_connection" });
+        await f.faults.loseResponseAfterCommit({ payment: authorised, mode: FaultMode.CutConnection });
         const reference = await dispatch(s, run);
         await authorised.bindProviderPayment(reference);
         await f.faults.established();
